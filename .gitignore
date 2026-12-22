@@ -1,0 +1,7 @@
+node_modules/
+app/data/
+app/reports/
+# CBOE's gold volatility index is fetched, not redistributed: npm run gold-data
+app/lab-gvz.json
+.env
+.DS_Store

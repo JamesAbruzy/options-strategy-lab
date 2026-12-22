@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<!-- Same policy as the Options Builder host; this page loads nothing from other sites. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'">
+<title>Strategy Dashboard</title>
+<link rel="icon" href="lab-favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="lab.css">
+<link rel="stylesheet" href="dashboard.css">
+<script src="theme-init.js"></script>
+<script type="module" src="dashboard.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <span class="logo" aria-hidden="true"></span>
+    <div>
+      <h1>Strategy Dashboard</h1>
+      <p class="tag">Every strategy variant backtested side by side, to see which one works best. Paper research only.</p>
+    </div>
+  </div>
+  <div class="top-right">
+    <a class="nav-link" href="lab.html">Strategy Lab</a>
+    <a class="nav-link" href="./">Options Builder</a>
+    <div class="seg" id="coins" role="radiogroup" aria-label="Asset"></div>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="Switch light or dark" title="Light / dark">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9A7 7 0 0 1 12 3z" fill="currentColor"/></svg>
+    </button>
+  </div>
+</header>
+
+<main class="dash">
+  <section class="panel intro">
+    <h2 class="plain">How to read this</h2>
+    <p>Each strategy is run in several <b>variants</b>, each named with a group code, then a
+      letter and a number. The <b>letter</b> says when or where it trades (1-day options: A every day, B only
+      Monday–Friday opens, C only Tuesday and Friday opens, D Tuesday and Friday but not after the IV index rose
+      more than 3 % since yesterday; 7-day options: A Friday weeklies, B the same with that skip rule; funding
+      carry: A Deribit, B Bybit). The <b>number</b> says the strikes and size. <b>CC-1D B2</b> = covered call,
+      1-day options, opened Monday to Friday, call at 20 delta. The C open days and the D skip rule were picked
+      from a 2021–2026 study of BTC and ETH, so for C and D (and 7-day B) the test years are not out of sample.</p>
+    <p id="coinNote" class="muted" hidden></p>
+    <p id="rulesText"></p>
+    <p class="muted" id="builtText"></p>
+  </section>
+
+  <section class="tiles" id="tiles" aria-label="Summary"></section>
+
+  <section class="panel">
+    <h2 class="plain">Leaderboard</h2>
+    <p class="note">The best variants of all groups, ranked by score (return a year ÷ max drawdown). Variants that lose are left out.</p>
+    <div class="table-wrap" id="board"></div>
+  </section>
+
+  <section class="panel filters" aria-label="Filters">
+    <div class="seg small" id="kinds" role="radiogroup" aria-label="Which strategies"></div>
+    <label class="check"><input type="checkbox" id="hideLosers"> Hide variants that lose</label>
+    <nav class="jump" id="jump" aria-label="Groups"></nav>
+  </section>
+
+  <div id="groups" class="groups"></div>
+
+  <p class="foot">Backtests of the Strategy Lab's model on real history: Deribit for BTC and ETH (Bybit for the B
+    carry variants), Bybit's PAXGUSDT gold token for XAUUSD. Option prices are modelled from a volatility index
+    (DVOL, calibrated to real Deribit trades; GVZ for gold, set from one Bybit XAUT board snapshot), not real
+    quotes. Past results do not predict future returns. No orders are placed and this is not financial advice.</p>
+</main>
+</body>
+</html>

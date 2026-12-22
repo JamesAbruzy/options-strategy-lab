@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Greeks Calculator</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script src="theme-init.js"></script>
+<script type="module" src="greeks.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <span class="logo" aria-hidden="true"></span>
+    <div>
+      <h1>Greeks Calculator</h1>
+      <p class="tag">How an option, or your whole trade, reacts to price, volatility and time.</p>
+    </div>
+  </div>
+  <div class="top-right">
+    <nav class="nav">
+      <a class="nav-link" href="index.html">Builder</a>
+      <a class="nav-link" href="lab.html">Strategy Lab</a>
+    </nav>
+    <div class="seg" id="coins" role="radiogroup" aria-label="Asset"></div>
+    <div class="spot">
+      <span class="spot-name" id="spotName">BTC</span>
+      <b class="num" id="spotPrice">…</b>
+      <span class="live" id="live"><span class="dot"></span><span id="liveText">connecting</span></span>
+    </div>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="Switch light or dark" title="Light / dark">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9A7 7 0 0 1 12 3z" fill="currentColor"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="banner" id="banner" hidden>
+  <span id="bannerText"></span>
+  <button type="button" id="retryBtn">Try again</button>
+  <button type="button" id="dismissBtn">OK</button>
+</div>
+
+<main class="layout">
+  <aside class="panel steps">
+    <section>
+      <h2><span class="n">1</span>What to measure</h2>
+      <div class="seg wide" id="mode" role="radiogroup" aria-label="What to measure">
+        <button type="button" data-mode="one" role="radio">One option</button>
+        <button type="button" data-mode="trade" role="radio">My trade</button>
+      </div>
+    </section>
+
+    <section id="oneInputs">
+      <h2><span class="n">2</span>The option</h2>
+      <div class="g-form">
+        <label class="g-field"><span>Expiry</span><select id="expiry" aria-label="Expiry date"></select></label>
+        <div class="g-pair">
+          <div class="g-field"><span>Type</span>
+            <div class="seg small" id="kind" role="radiogroup" aria-label="Call or put">
+              <button type="button" data-kind="C" role="radio">Call</button>
+              <button type="button" data-kind="P" role="radio">Put</button>
+            </div>
+          </div>
+          <div class="g-field"><span>Side</span>
+            <div class="seg small" id="side" role="radiogroup" aria-label="Buy or sell">
+              <button type="button" data-side="1" role="radio">Buy</button>
+              <button type="button" data-side="-1" role="radio">Sell</button>
+            </div>
+          </div>
+        </div>
+        <div class="g-pair">
+          <label class="g-field"><span>Strike</span><select id="strike" aria-label="Strike price"></select></label>
+          <label class="g-field"><span>Qty <span id="qtyUnit">BTC</span></span><input id="qty" type="number" min="0.001" max="100000" step="0.1" value="1"></label>
+        </div>
+        <p class="g-quote" id="quote"></p>
+      </div>
+    </section>
+
+    <section id="tradeInputs" hidden>
+      <h2><span class="n">2</span>Your trade from the Builder</h2>
+      <div id="tradeLegs" class="g-legs"></div>
+      <p class="g-quote">Each leg uses its live IV; the what-if table shows IV moves.</p>
+      <a class="btn ghost g-edit" id="editTrade" href="index.html">Change it in the Builder</a>
+    </section>
+
+    <section>
+      <h2><span class="n">3</span>Inputs <span class="plain-note">live, or type your own</span></h2>
+      <div class="g-form">
+        <label class="g-field"><span id="fLabel">Futures price $</span>
+          <span class="price-cell"><input id="fwd" type="number" min="0" step="any" aria-label="Futures price in US dollars"><button type="button" class="reset-live" id="fwdReset" hidden>↺ live</button></span>
+        </label>
+        <label class="g-field" id="ivField"><span>IV %</span>
+          <span class="price-cell"><input id="iv" type="number" min="0.1" max="1000" step="0.1" aria-label="Implied volatility in percent"><button type="button" class="reset-live" id="ivReset" hidden>↺ live</button></span>
+        </label>
+        <label class="g-field"><span>Days left</span>
+          <span class="price-cell"><input id="days" type="number" min="0" max="2000" step="0.1" aria-label="Days left to expiry"><button type="button" class="reset-live" id="daysReset" hidden>↺ live</button></span>
+        </label>
+      </div>
+    </section>
+  </aside>
+
+  <section class="work">
+    <div class="panel story" id="summary" aria-live="polite">Loading live prices…</div>
+
+    <div class="g-cards" id="first"></div>
+    <div class="g-cards second" id="second"></div>
+
+    <div class="panel chart-card">
+      <div class="chart-head">
+        <div class="views" id="metric" role="radiogroup" aria-label="What the chart shows"></div>
+        <div class="zoom">
+          <button type="button" class="icon-btn" id="zoomOut" aria-label="Show a wider price range" title="Wider range">−</button>
+          <button type="button" class="icon-btn" id="zoomIn" aria-label="Show a narrower price range" title="Narrower range">+</button>
+        </div>
+      </div>
+      <div class="legend g-legend">
+        <span class="key key-exp"></span>Today
+        <span class="key key-now"></span><span id="laterLabel">Later</span>
+      </div>
+      <div class="chart-wrap" id="chartWrap">
+        <svg id="chart" role="img" aria-label="Greek across prices"></svg>
+        <div class="tip" id="tip" hidden></div>
+      </div>
+      <label class="date-row">
+        <span>Look ahead</span>
+        <input type="range" id="ahead" min="0" max="1000" value="0">
+        <b id="aheadLabel">Today</b>
+      </label>
+    </div>
+
+    <div class="panel grid-card">
+      <h2 class="plain">What if: profit and loss <span class="plain-note" id="gridNote"></span></h2>
+      <div class="grid-scroll"><table class="what-if" id="grid"></table></div>
+    </div>
+
+    <p class="foot">
+      Black-76 on the futures price of the chosen expiry (interest rate 0), the model Deribit uses for its marks; prices in
+      US dollars per coin or per ounce. Delta is per $1 of the futures price, gamma is shown per the move named beside it,
+      theta and charm per calendar day, vega, vanna and vomma per 1 point of IV. The what-if table is the change in value
+      from now, so it starts at $0. Live inputs from Deribit (BTC, ETH) and Bybit's XAUT options (gold), refreshed every
+      30 seconds. For study only: not financial advice, and no orders are placed.
+    </p>
+  </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<!-- Same policy as the Options Builder host plus the Deribit WebSocket (chart data has no CORS header). -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://www.deribit.com wss://www.deribit.com https://api.bybit.com; base-uri 'none'; form-action 'self'; object-src 'none'">
+<title>Strategy Lab</title>
+<link rel="icon" href="lab-favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="lab.css">
+<script src="theme-init.js"></script>
+<script type="module" src="lab-app.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <span class="logo" aria-hidden="true"></span>
+    <div>
+      <h1>Strategy Lab</h1>
+      <p class="tag">Backtest and simulate cashflow strategies on BTC, ETH and gold (XAUUSD): options premium and perpetual funding.</p>
+    </div>
+  </div>
+  <div class="top-right">
+    <a class="nav-link" href="dashboard.html">Variant dashboard</a>
+    <a class="nav-link" href="./">Options Builder</a>
+    <div class="seg" id="coins" role="radiogroup" aria-label="Asset"></div>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="Switch light or dark" title="Light / dark">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9A7 7 0 0 1 12 3z" fill="currentColor"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="banner" id="banner" hidden>
+  <span id="bannerText"></span>
+  <button type="button" id="retryBtn">Try again</button>
+  <button type="button" id="dismissBtn">OK</button>
+</div>
+
+<main class="layout">
+  <aside class="panel steps">
+    <section>
+      <h2><span class="n">1</span>Pick a strategy</h2>
+      <div class="cards" id="strategies" role="radiogroup" aria-label="Strategy"></div>
+      <p class="blurb" id="blurb"></p>
+    </section>
+    <section>
+      <h2><span class="n">2</span>Settings</h2>
+      <div class="fields" id="settings"></div>
+    </section>
+    <section>
+      <details class="costs" id="costsBox">
+        <summary>Costs, model and margin</summary>
+        <div class="fields" id="costs"></div>
+        <button type="button" class="btn ghost small-btn" id="resetBtn">Reset all to defaults</button>
+      </details>
+    </section>
+    <section>
+      <h2><span class="n">3</span>Run</h2>
+      <div class="seg full" id="modes" role="radiogroup" aria-label="What to run"></div>
+      <div class="fields" id="modeFields"></div>
+      <button type="button" class="btn primary run" id="runBtn">Run backtest</button>
+    </section>
+  </aside>
+
+  <section class="work">
+    <div class="panel status" id="status" hidden>
+      <span id="statusText">Loading…</span>
+      <div class="bar" aria-hidden="true"><i id="statusBar"></i></div>
+    </div>
+    <div id="report">
+      <div class="panel intro">
+        <h2 class="plain">What this does</h2>
+        <p>Pick a strategy, set it up, and run it. <b>Backtest</b> replays it day by day on real history: Deribit
+          since March 2021 for BTC and ETH, Bybit's gold token (PAXG) since March 2022 for XAUUSD. <b>Forward
+          simulation</b> runs it over hundreds of possible next years, built by reshuffling real days. <b>Perp data</b>
+          shows the perpetual's funding and basis. <b>Paper trade</b> shows the server's paper books: Derive's funding
+          carry filled at real quotes every hour. Each report shows the cashflow per month, the drawdown, the worst
+          case and every assumption (fees, spread, margin).</p>
+        <p class="muted">Option prices are modelled from a volatility index (Deribit's DVOL for BTC and ETH, CBOE's GVZ
+          for gold), not taken from real quotes. BTC and ETH are calibrated to real Deribit option trades (2023–2026):
+          IV about 0.9 × DVOL, cheaper on weekends for short options, wider spreads away from the money. Gold is set
+          from one snapshot of Bybit's XAUT option board and PAXG's real moves. Real fills still vary: read the IV
+          sensitivity table before trusting a number. Paper research only: no orders, not financial advice.</p>
+      </div>
+    </div>
+  </section>
+</main>
+</body>
+</html>
